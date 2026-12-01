@@ -101,7 +101,9 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .card.pv{background:rgba(246,240,228,.13);box-shadow:inset 0 0 0 2px rgba(246,240,228,.55)}
 .card:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .pvbox{position:sticky;top:0;z-index:2;flex:none;width:min(100%,430px);border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#1a1c45;box-shadow:0 10px 24px rgba(5,6,20,.6)}
-#pvCv{display:block;width:100%;height:150px}
+#pvCv{display:block;width:100%;height:220px}
+@media (max-height:700px){#pvCv{height:180px}}
+#shopScr,#rankScr{background:rgba(13,15,42,.97)}
 .pvlbl{position:absolute;left:10px;top:8px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;background:rgba(13,15,42,.65);max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-height:620px){.controls button{height:62px}#score{font-size:44px}.overlay h1{font-size:34px}}
 </style>
@@ -655,7 +657,7 @@ function openShop() {
 const pvCv = $('pvCv'), pvCtx = pvCv.getContext('2d');
 const pvSel = { skin: 'base', fx: 'dust' };
 const pv = { stairs: [], i: 0, t: 0, facing: 1, parts: [], cam: { x: 0, y: 0 }, hop: 1, fx0: 0, fy0: 0, w: 0, h: 0, dpr: 1 };
-const PV_S = .9;
+const PV_S = 1.7; // 미리보기는 확대해서 이펙트가 잘 보이게
 function pvResize() {
   const r = pvCv.getBoundingClientRect();
   if (!r.width) return;
@@ -679,7 +681,7 @@ function pvFrame(dt, now) {
   if (!pv.w || !pv.stairs.length) return;
   const { skin, fx } = pvLook();
   pv.t += dt;
-  if (pv.t > .34) {
+  if (pv.t > .5) {
     pv.t = 0;
     if (pv.i >= 26) pvReset();
     else {
@@ -695,7 +697,7 @@ function pvFrame(dt, now) {
     px = pv.fx0 + (px - pv.fx0) * pv.hop; py = pv.fy0 + (py - pv.fy0) * pv.hop - Math.sin(pv.hop * Math.PI) * 10;
   }
   pv.cam.x += (px - pv.cam.x) * Math.min(1, dt * 8); pv.cam.y += (py - pv.cam.y) * Math.min(1, dt * 8);
-  const sx = x => x - pv.cam.x + pv.w / 2, sy = y => y - pv.cam.y + pv.h * .7;
+  const sx = x => x - pv.cam.x + pv.w / 2, sy = y => y - pv.cam.y + pv.h * .74;
   const c = pvCtx;
   c.setTransform(pv.dpr * PV_S, 0, 0, pv.dpr * PV_S, 0, 0);
   const g = c.createLinearGradient(0, 0, 0, pv.h);
