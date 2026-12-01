@@ -37,6 +37,10 @@ netlify.toml                 Netlify 설정
 1. 저장소의 **Settings → Pages**로 가요.
 2. Source를 **Deploy from a branch**, Branch를 **main**, 폴더를 **/docs**로 고르고 Save를 눌러요.
 
+**Cloudflare Pages (게임 페이지 두 번째 주소, ○○.pages.dev)**
+1. dash.cloudflare.com → **Workers & Pages → Create → Pages** 탭 → **Connect to Git**에서 이 저장소를 골라요.
+2. Framework preset은 **None**, Build command는 비우고, Build output directory는 **docs**로 적어요.
+
 **Netlify (랭킹 서버)**
 1. Netlify에서 **Add new project → Import an existing project → GitHub**를 고르고 이 저장소를 선택해요.
 2. 설정은 `netlify.toml`에 들어 있어서 그대로 **Deploy**를 누르면 돼요.

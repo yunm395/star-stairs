@@ -509,9 +509,11 @@ let mine = null, writing = false;
 
 // 웹사이트로 열었을 때: 랭킹은 Netlify 서버(/api/scores)를 쓰고, 코인·구매는 이 브라우저에 저장해요
 const WEB = !window.claude || typeof window.claude.use !== 'function';
-// GitHub Pages(github.io)에서 열면 랭킹 서버가 다른 주소에 있어요. Netlify 사이트 주소를 여기에 적어요.
+// 랭킹 서버는 Netlify에 있어요. github.io, pages.dev 등 다른 주소에서 열면 이 서버로 기록을 보내요.
+// (Netlify 주소 자신이나 내 PC 테스트 서버에서 열 때만 같은 주소의 /api/scores를 써요)
 const RANK_SERVER = 'https://star-stairs.netlify.app';
-const API = (location.hostname.endsWith('.github.io') ? RANK_SERVER : '') + '/api/scores';
+const SAME_ORIGIN_API = /\.netlify\.app$/.test(location.hostname) || ['localhost', '127.0.0.1'].includes(location.hostname);
+const API = (SAME_ORIGIN_API ? '' : RANK_SERVER) + '/api/scores';
 let pid = null;
 if (WEB) {
   const make = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
