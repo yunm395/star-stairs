@@ -2,6 +2,8 @@
 
 노을 언덕에서 은하수까지, 끝없이 이어지는 돌계단을 오르는 반사신경 게임이에요.
 
+**플레이:** https://star-stairs.pages.dev (같은 게임: https://yunm395.github.io/star-stairs/)
+
 ## 하는 법
 
 | 버튼 | 키보드 | 동작 |
