@@ -50,12 +50,19 @@ body{margin:0;font-size:14px;background:var(--night);color:var(--ink);font-famil
 .gauge.low i{background:var(--coral)}
 .gauge.gold i{background:linear-gradient(90deg,var(--gold),#fff0a8)}
 .controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:none}
-.controls button{height:78px;border-radius:18px;font-family:var(--display);font-size:22px;cursor:pointer;touch-action:manipulation;user-select:none;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform .06s}
-.controls button small{font-family:var(--body);font-size:11px;letter-spacing:.06em;opacity:.7}
+.controls button{height:86px;border-radius:18px;cursor:pointer;touch-action:manipulation;user-select:none;padding:0 12px;
+  display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;text-align:left;transition:transform .06s,filter .1s}
+.controls .ico{width:38px;height:38px;flex:none;transition:transform .15s}
+.controls .txt{display:flex;flex-direction:column;gap:4px;min-width:0}
+.controls .name{font-family:var(--display);font-size:25px;line-height:1}
+.controls .what{font-family:var(--body);font-size:12px;font-weight:600;line-height:1.2;white-space:nowrap}
+.controls .keys{font-family:var(--body);font-size:10.5px;opacity:.7;white-space:nowrap}
+.controls button:hover{filter:brightness(1.06)}
+.controls[data-face="-1"] #climbBtn .ico,.controls[data-face="-1"] #turnBtn .ico{transform:scaleX(-1)}
+@media (max-width:420px){.controls .keys{display:none}.controls .name{font-size:22px}.controls .ico{width:32px;height:32px}.controls button{gap:8px;padding:0 8px}}
 .controls button:active,.controls button.hit{transform:scale(.96)}
-#turnBtn{background:transparent;color:var(--ink);border:2px solid var(--ember)}
-#climbBtn{background:var(--ember);color:#2a1606;border:2px solid var(--ember)}
+#turnBtn{background:#8fa2ff;color:#111640;border:2px solid #b7c3ff}
+#climbBtn{background:var(--ember);color:#2a1606;border:2px solid #ffd08a}
 button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;padding:24px;text-align:center;overflow-y:auto;overflow-x:hidden;
   background:linear-gradient(180deg,rgba(13,15,42,.2),var(--panel) 55%)}
@@ -115,7 +122,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #authScr{background:var(--night)}
 #authMe b{color:var(--ember)}
 #authMsg{min-height:1.4em;color:var(--ember)}
-@media (max-height:620px){.controls button{height:62px}#score{font-size:44px}.overlay h1{font-size:34px}}
+@media (max-height:620px){.controls button{height:66px}#score{font-size:44px}.overlay h1{font-size:34px}}
 </style>
 </head>
 <body>
@@ -208,9 +215,15 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 
   <div class="gauge" id="gauge"><i id="gaugeFill"></i></div>
 
-  <div class="controls">
-    <button id="turnBtn" type="button">방향 바꾸기<small>F · ←</small></button>
-    <button id="climbBtn" type="button">오르기<small>J · →</small></button>
+  <div class="controls" id="controls" data-face="1">
+    <button id="turnBtn" type="button" aria-label="방향 바꾸기: 몸을 돌려 반대쪽으로 한 칸">
+      <svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><path d="M24 27V15a7 7 0 0 0-7-7H8" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.5 3.5 8 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="txt"><span class="name">방향 바꾸기</span><span class="what">반대쪽으로 한 칸</span><span class="keys">F 또는 ←</span></span>
+    </button>
+    <button id="climbBtn" type="button" aria-label="오르기: 보는 쪽으로 한 칸">
+      <svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 28h8v-7h8v-7h8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/><path d="M8 17 22 5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><path d="M14 4.5h8.5V13" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="txt"><span class="name">오르기</span><span class="what">보는 쪽으로 한 칸</span><span class="keys">J 또는 →</span></span>
+    </button>
   </div>
 </div>
 
@@ -1706,6 +1719,7 @@ function drawClimber(c, x, y, dir, rot, skin, glowOn = true, now = performance.n
 
 /* ---------- loop ---------- */
 let last = performance.now();
+let lastFace = 0; // 버튼 화살표가 캐릭터가 보는 방향을 따라가게
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
 
@@ -1765,6 +1779,7 @@ function frame(now) {
     ctx.beginPath(); ctx.arc(csx, csy - 18, 24 + (1 - shieldFlash) * 40, 0, 6.29); ctx.stroke();
   }
   drawClimber(ctx, csx, csy, facing, rot, curSkin(), true, now);
+  if (facing !== lastFace) { lastFace = facing; $('controls').dataset.face = String(facing); }
 
   ctx.font = "600 15px 'IBM Plex Sans KR', sans-serif"; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
   for (const f of floats) {
