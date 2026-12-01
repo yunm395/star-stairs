@@ -125,6 +125,23 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #startScr,#overScr{background:linear-gradient(180deg,rgba(13,15,42,.84),rgba(13,15,42,.94))}
 .controls .name{white-space:nowrap}
 @media (max-width:360px){.controls .name{font-size:17px}.controls .ico{width:26px;height:26px}.controls .what{font-size:11px}.controls button{gap:6px;padding:0 6px}.overlay h1{font-size:36px}.rules{font-size:13px}}
+.lead{color:var(--ink)!important;font-size:15px;line-height:1.75;max-width:32ch}
+.lead b{color:var(--ember);font-weight:600}
+.tut{margin-top:6px;background:#8fa2ff;color:#111640;border:0;border-radius:99px;padding:9px 22px;font-family:var(--display);font-size:19px;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.15}
+.tut small{font-family:var(--body);font-size:11px;font-weight:600}
+.tut.done{background:none;color:var(--ink);border:1px solid var(--line);font-family:var(--body);font-size:15px;padding:13px 22px}
+.tut.done small{display:none}
+.tuttip{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;background:rgba(13,15,42,.9);border:1px solid rgba(143,162,255,.6);border-radius:16px;padding:12px 14px;display:grid;gap:6px;box-shadow:0 8px 24px rgba(5,6,20,.55)}
+.tuthead{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);font-weight:600}
+.tuthead button{background:none;border:1px solid var(--line);color:var(--ink);border-radius:99px;padding:4px 12px;font:inherit;font-size:12px;cursor:pointer}
+#tutMain{margin:0;font-size:16px;font-weight:600;line-height:1.45;color:var(--ink)}
+#tutMain b{color:var(--ember)}
+#tutMain b.turn{color:#a9b7ff}
+#tutExtra{margin:0;font-size:13px;color:var(--gold);min-height:1.2em}
+#tutExtra.oops{color:#ff9d8a}
+.controls button.cue{box-shadow:0 0 0 4px rgba(255,255,255,.9),0 0 26px 8px rgba(255,255,255,.45);animation:cue 1s ease-in-out infinite}
+@keyframes cue{50%{transform:scale(1.04)}}
+@media (prefers-reduced-motion:reduce){.controls button.cue{animation:none}}
 @media (max-height:620px){.controls button{height:66px}#score{font-size:44px}.overlay h1{font-size:34px}}
 </style>
 </head>
@@ -141,19 +158,24 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
     </div>
     <div id="toast"></div>
 
+    <div class="tuttip" id="tutTip" hidden>
+      <div class="tuthead"><span id="tutStep">튜토리얼</span><button id="tutSkip" type="button">건너뛰기</button></div>
+      <p id="tutMain"></p>
+      <p id="tutExtra"></p>
+    </div>
+
+    <div class="overlay" id="tutDoneScr" hidden>
+      <h2 class="rankTitle">준비 끝!</h2>
+      <p class="lead">이제 진짜로 올라가 볼까요?<br>진짜 게임에서는 <b>시간이 줄어들고</b>, 헛디디면 <b>떨어져요</b>.</p>
+      <p>황금 열쇠는 100칸쯤부터 나와요. 주우면 15초 동안 코인이 가득한 황금 계단으로 떠나요.</p>
+      <div class="row"><button class="go" id="tutGo" type="button">진짜로 시작하기</button><button class="ghost" id="tutHome" type="button">처음 화면으로</button></div>
+    </div>
+
     <div class="overlay" id="startScr">
       <h1>별까지 계단</h1>
-      <p>노을 언덕에서 은하수까지, 끝없이 이어지는 돌계단을 올라가세요.</p>
+      <p class="lead">다음 계단이 <b>보는 쪽</b>이면 <b>오르기</b>, <b>반대쪽</b>이면 <b>방향 바꾸기</b>!<br>시간이 다 되기 전에 최대한 높이 올라가세요.</p>
       <div class="nick"><label for="nick">닉네임</label><input id="nick" maxlength="10" placeholder="익명 등반가" autocomplete="off"></div>
-      <div class="row"><button class="go" id="startBtn" type="button">시작하기</button><button class="ghost" id="shopOpen1" type="button">상점</button><button class="ghost" id="rankOpen1" type="button">랭킹 보기</button><button class="ghost" id="authOpen1" type="button" hidden>로그인</button></div>
-      <ul class="rules">
-        <li><b>오르기</b>바라보는 쪽으로 한 칸 올라가요</li>
-        <li><b>방향 바꾸기</b>몸을 돌려 반대쪽으로 한 칸 올라가요</li>
-        <li><b>시간</b>아래 막대가 다 줄면 끝나요. 별을 주우면 시간이 늘어요</li>
-        <li><b>깃털</b>50칸쯤부터 아주 가끔 나와요. 한 번 헛디뎌도 버텨요</li>
-        <li><b class="g">황금 열쇠</b>100칸쯤부터 가끔 나와요. 주우면 코인이 가득한 황금 계단으로 15초 동안 떠나요. 거기서는 떨어져도 원래 계단으로 돌아와요</li>
-        <li><b class="g">코인</b>모아서 상점에서 캐릭터와 계단 이펙트를 사요</li>
-      </ul>
+      <div class="row"><button class="go" id="startBtn" type="button">시작하기</button><button class="tut" id="tutBtn" type="button">튜토리얼<small>처음이라면 추천</small></button><button class="ghost" id="shopOpen1" type="button">상점</button><button class="ghost" id="rankOpen1" type="button">랭킹 보기</button><button class="ghost" id="authOpen1" type="button" hidden>로그인</button></div>
       <div class="hint">키보드: F 또는 ← 방향 바꾸기 · J 또는 → 오르기</div>
     </div>
 
@@ -406,6 +428,7 @@ const SCALE = [523, 587, 659, 784, 880, 1047];
 
 /* ---------- game flow ---------- */
 function start() {
+  tutorial = false; $('tutTip').hidden = true; clearCue(); $('tutDoneScr').hidden = true;
   reset();
   state = 'play';
   $('startScr').hidden = true; $('overScr').hidden = true; $('rankScr').hidden = true;
@@ -446,6 +469,12 @@ function move(turn) {
   if (turn) facing = -facing;
   const next = stairs[p + 1];
   if (next.dir !== facing) {
+    if (tutorial) {
+      if (turn) facing = -facing;
+      tone(260, .18, 'triangle', .06);
+      updateTutTip('', true);
+      return;
+    }
     if (mode === 'bonus') {
       state = 'bfall'; bfallT = .8;
       fall = { t: 0, x: worldX(p), y: worldY(p), vx: facing * 90, vy: -160, rot: 0 };
@@ -464,6 +493,7 @@ function move(turn) {
     die('발을 헛디뎠어요'); return;
   }
   hop = { t: 0, fx: worldX(p), fy: worldY(p) };
+  const got = next.star ? 'star' : next.coin ? 'coin' : next.shield ? 'shield' : null;
   started = true;
   p++;
   if (mode === 'main') {
@@ -476,6 +506,7 @@ function move(turn) {
     next.star = false; starsGot++;
     timeLeft = Math.min(1, timeLeft + .18);
     floats.push({ x: worldX(p), y: worldY(p) - 40, t: 0, text: '+시간' });
+    if (!tutorial) firstTime('star', '별: 주우면 남은 시간이 늘어나요');
     tone(1319, .25, 'sine', .07); setTimeout(() => tone(1760, .25, 'sine', .05), 70);
   }
   if (next.shield) {
@@ -487,6 +518,7 @@ function move(turn) {
   if (next.coin) {
     const v = next.coin; next.coin = 0;
     runCoins += v; if (mode === 'bonus') bonusCoins += v;
+    if (!tutorial && mode === 'main') firstTime('coin', '코인: 모아서 상점에서 캐릭터와 이펙트를 사요');
     updateCoinsHUD();
     floats.push({ x: worldX(p), y: worldY(p) - 40, t: 0, text: '+' + v, color: '245,184,46' });
     tone(1175, .08, 'square', .035); setTimeout(() => tone(1568, .12, 'square', .03), 60);
@@ -498,6 +530,7 @@ function move(turn) {
     if (z !== lastZone) { lastZone = z; $('zone').textContent = ZONES[z].name; showToast(ZONES[z].name + ' 도착'); }
   }
   if (next.key) { next.key = false; enterBonus(); }
+  if (tutorial) { if (p >= TUT_DIRS.length) endTutorial(true); else updateTutTip(got ? TUT_ITEM_TEXT[got] : ''); }
 }
 function die(reason) {
   state = 'fall';
@@ -528,6 +561,92 @@ function showToast(t) {
   const el = $('toast'); el.textContent = t; el.classList.add('on');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('on'), 1600);
 }
+
+/* ---------- tutorial: fixed 12 stairs, no time limit, no falling ---------- */
+const TUT_DIRS = [1, 1, -1, -1, 1, 1, 1, -1, 1, -1, -1, 1];
+const TUT_ITEMS = { 4: 'star', 7: 'coin', 10: 'shield' };
+const TUT_ITEM_TEXT = {
+  star: '별을 주웠어요. 별은 남은 시간을 늘려 줘요',
+  coin: '코인을 주웠어요. 모아서 상점에서 캐릭터와 이펙트를 사요',
+  shield: '깃털을 주웠어요. 깃털이 있으면 한 번 헛디뎌도 버텨요',
+};
+let tutorial = false;
+function tutorialDone() { try { return localStorage.getItem('star-stairs-tutorial') === '1'; } catch (e) { return false; } }
+function syncTutButton() {
+  const done = tutorialDone();
+  $('tutBtn').classList.toggle('done', done);
+  $('tutBtn').setAttribute('aria-label', done ? '튜토리얼 다시 하기' : '튜토리얼 (처음이라면 추천)');
+}
+function showHomeButtons() {
+  $('rankBtn').hidden = false; $('shopBtn').hidden = false;
+  const ab = $('authBtn'); if (ab) ab.hidden = (typeof sb === 'undefined') || !sb;
+}
+function clearCue() { $('climbBtn').classList.remove('cue'); $('turnBtn').classList.remove('cue'); }
+function startTutorial() {
+  reset();
+  tutorial = true;
+  stairs = [{ col: 0, dir: 1 }];
+  let col = 0;
+  TUT_DIRS.forEach((d, k) => {
+    col += d; const i = k + 1, it = TUT_ITEMS[i];
+    stairs.push({ col, dir: d, shield: it === 'shield', key: false, coin: it === 'coin' ? 1 : 0, star: it === 'star' });
+  });
+  for (let k = 0; k < 30; k++) { const l = stairs[stairs.length - 1]; stairs.push({ col: l.col + l.dir, dir: l.dir, shield: false, key: false, coin: 0, star: false }); }
+  state = 'play';
+  ['startScr', 'overScr', 'rankScr', 'shopScr', 'tutDoneScr'].forEach(id => { $(id).hidden = true; });
+  ['rankBtn', 'shopBtn', 'authBtn', 'authScr'].forEach(id => { const el = $(id); if (el) el.hidden = true; });
+  $('tutTip').hidden = false;
+  updateTutTip('');
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+}
+function updateTutTip(extra, oops) {
+  const climb = stairs[p + 1].dir === facing;
+  $('climbBtn').classList.toggle('cue', climb);
+  $('turnBtn').classList.toggle('cue', !climb);
+  $('tutStep').textContent = '튜토리얼 ' + p + ' / ' + TUT_DIRS.length;
+  const main = $('tutMain'); main.replaceChildren();
+  const b = document.createElement('b');
+  if (climb) { main.append('다음 계단이 보는 쪽에 있어요 → '); b.textContent = '오르기'; }
+  else { main.append('다음 계단이 반대쪽에 있어요 → '); b.textContent = '방향 바꾸기'; b.className = 'turn'; }
+  main.append(b);
+  const ex = $('tutExtra');
+  ex.textContent = oops ? '앗, 반대 버튼이에요. 반짝이는 버튼을 눌러 보세요' : (extra || '');
+  ex.classList.toggle('oops', !!oops);
+}
+function endTutorial(finished) {
+  tutorial = false;
+  $('tutTip').hidden = true; clearCue();
+  runCoins = 0; updateCoinsHUD();
+  if (finished) {
+    try { localStorage.setItem('star-stairs-tutorial', '1'); } catch (e) {}
+    syncTutButton();
+    state = 'tutdone';
+    tone(784, .12, 'sine', .07); setTimeout(() => tone(1047, .12, 'sine', .07), 100); setTimeout(() => tone(1319, .25, 'sine', .07), 200);
+    $('tutDoneScr').hidden = false;
+    $('tutGo').focus({ preventScroll: true });
+  } else goHome();
+}
+function goHome() {
+  tutorial = false; $('tutTip').hidden = true; clearCue();
+  reset(); state = 'ready';
+  $('tutDoneScr').hidden = true; $('overScr').hidden = true;
+  $('startScr').hidden = false;
+  showHomeButtons();
+}
+// 진짜 게임에서 아이템을 처음 주울 때만 짧게 알려 줘요
+function firstTime(key, text) {
+  let seen = [];
+  try { seen = JSON.parse(localStorage.getItem('star-stairs-seen') || '[]'); } catch (e) {}
+  if (seen.includes(key)) return;
+  seen.push(key);
+  try { localStorage.setItem('star-stairs-seen', JSON.stringify(seen)); } catch (e) {}
+  showToast(text);
+}
+$('tutBtn').addEventListener('click', startTutorial);
+$('tutSkip').addEventListener('click', () => endTutorial(false));
+$('tutGo').addEventListener('click', () => { $('tutDoneScr').hidden = true; start(); });
+$('tutHome').addEventListener('click', goHome);
+syncTutButton();
 
 /* ---------- input ---------- */
 function bindBtn(id, turn) {
@@ -1726,7 +1845,7 @@ let lastFace = 0; // 버튼 화살표가 캐릭터가 보는 방향을 따라가
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
 
-  if (state === 'play' && mode === 'main' && started) {
+  if (state === 'play' && mode === 'main' && started && !tutorial) {
     const drain = Math.min(.55, .14 + score * .0016);
     timeLeft -= drain * dt;
     if (timeLeft <= 0) { timeLeft = 0; die('시간이 다 됐어요'); }
