@@ -6,6 +6,7 @@
 <title>별까지 계단</title>
 <meta name="description" content="노을 언덕에서 은하수까지 돌계단을 오르는 반사신경 게임">
 <meta name="theme-color" content="#0d0f2a">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
@@ -105,6 +106,15 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 @media (max-height:700px){#pvCv{height:180px}}
 #shopScr,#rankScr{background:var(--night)}
 .pvlbl{position:absolute;left:10px;top:8px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;background:rgba(13,15,42,.65);max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.authf{display:grid;gap:10px;width:min(100%,300px);text-align:left}
+.authf label{display:grid;gap:5px;font-size:13px;color:var(--muted)}
+.authf input{background:rgba(246,240,228,.08);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:11px 12px;font:inherit;font-size:15px;width:100%;box-sizing:border-box}
+.authf input:focus-visible{outline:2px solid var(--ember);outline-offset:1px}
+.authf .go{width:100%}
+.authf button:disabled{opacity:.6;cursor:wait}
+#authScr{background:var(--night)}
+#authMe b{color:var(--ember)}
+#authMsg{min-height:1.4em;color:var(--ember)}
 @media (max-height:620px){.controls button{height:62px}#score{font-size:44px}.overlay h1{font-size:34px}}
 </style>
 </head>
@@ -117,7 +127,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
       <div><div class="lbl">최고 기록</div><div class="val" id="best">0</div><div class="lbl lbl2">코인</div><div class="val coinval" id="coins">0</div></div>
       <div class="mid"><div id="score">0</div><div class="chip" id="shieldChip" hidden>깃털 보호 중</div></div>
       <div class="right"><div class="lbl">지금 지나는 곳</div><div class="val" id="zone">노을 언덕</div>
-        <div class="hudbtns"><button id="shopBtn" class="pill" type="button">상점</button><button id="rankBtn" class="pill" type="button">랭킹</button><button id="mute" class="pill" type="button">소리 켜짐</button></div></div>
+        <div class="hudbtns"><button id="authBtn" class="pill" type="button" hidden>로그인</button><button id="shopBtn" class="pill" type="button">상점</button><button id="rankBtn" class="pill" type="button">랭킹</button><button id="mute" class="pill" type="button">소리 켜짐</button></div></div>
     </div>
     <div id="toast"></div>
 
@@ -133,7 +143,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
         <li><b class="g">코인</b>모아서 상점에서 캐릭터와 계단 이펙트를 사요</li>
       </ul>
       <div class="nick"><label for="nick">닉네임</label><input id="nick" maxlength="10" placeholder="익명 등반가" autocomplete="off"></div>
-      <div class="row"><button class="go" id="startBtn" type="button">시작하기</button><button class="ghost" id="shopOpen1" type="button">상점</button><button class="ghost" id="rankOpen1" type="button">랭킹 보기</button></div>
+      <div class="row"><button class="go" id="startBtn" type="button">시작하기</button><button class="ghost" id="shopOpen1" type="button">상점</button><button class="ghost" id="rankOpen1" type="button">랭킹 보기</button><button class="ghost" id="authOpen1" type="button" hidden>로그인</button></div>
       <div class="hint">키보드: F 또는 ← 방향 바꾸기 · J 또는 → 오르기</div>
     </div>
 
@@ -147,7 +157,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
         <div>번 코인<strong id="finalCoins" class="coinval">+0</strong></div>
       </div>
       <p class="hint" id="rankMsg"></p>
-      <div class="row"><button class="go" id="againBtn" type="button">다시 오르기</button><button class="ghost" id="shopOpen2" type="button">상점</button><button class="ghost" id="rankOpen2" type="button">랭킹 보기</button></div>
+      <div class="row"><button class="go" id="againBtn" type="button">다시 오르기</button><button class="ghost" id="shopOpen2" type="button">상점</button><button class="ghost" id="rankOpen2" type="button">랭킹 보기</button><button class="ghost" id="authOpen2" type="button" hidden>로그인</button></div>
       <div class="hint">스페이스 키로도 다시 시작해요</div>
     </div>
 
@@ -169,6 +179,30 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
       <div class="shop" id="shopGrid"></div>
       <p class="hint" id="shopMsg"></p>
       <button class="go" id="shopClose" type="button">닫기</button>
+    </div>
+
+    <div class="overlay" id="authScr" hidden>
+      <h2 class="rankTitle" id="authTitle">로그인</h2>
+      <div id="authForm" class="row" style="flex-direction:column">
+        <div class="tabs" role="tablist">
+          <button id="tabLogin" role="tab" aria-selected="true" type="button">로그인</button>
+          <button id="tabSignup" role="tab" aria-selected="false" type="button">회원가입</button>
+        </div>
+        <form id="authF" class="authf" novalidate>
+          <label for="authId">아이디<input id="authId" autocomplete="username" maxlength="12" placeholder="영문 소문자, 숫자, _ 3~12자" autocapitalize="off" spellcheck="false"></label>
+          <label for="authPw">비밀번호<input id="authPw" type="password" autocomplete="current-password" maxlength="64" placeholder="6자 이상"></label>
+          <label for="authPw2" id="pw2Row" hidden>비밀번호 확인<input id="authPw2" type="password" autocomplete="new-password" maxlength="64"></label>
+          <button class="go" id="authSubmit" type="submit">로그인</button>
+        </form>
+        <p class="hint" id="authNote">로그인하면 기록이 랭킹에 올라가고, 코인과 산 물건이 계정에 저장돼요</p>
+      </div>
+      <div id="authMe" hidden>
+        <p><b id="meId"></b> 아이디로 로그인했어요</p>
+        <p class="hint">코인과 산 물건이 이 계정에 저장돼서 다른 기기에서 로그인해도 이어져요</p>
+        <button class="ghost" id="logoutBtn" type="button">로그아웃</button>
+      </div>
+      <p class="hint" id="authMsg" role="status" aria-live="polite"></p>
+      <button class="ghost" id="authClose" type="button">닫기</button>
     </div>
   </div>
 
@@ -262,13 +296,16 @@ function cleanWallet(w) {
 let wallet = cleanWallet(null);
 try { wallet = cleanWallet(JSON.parse(localStorage.getItem('star-stairs-wallet') || 'null')); } catch (e) {}
 let walletRef = null, walletWriting = false, walletDirty = false;
+let account = null, lastRun = null; // 로그인한 계정, 로그인 전에 끝난 판
+function walletKey() { return account ? 'star-stairs-wallet:' + account.id : 'star-stairs-wallet'; }
 let nextCoinAt = 0, runCoins = 0;
 const curSkin = () => SKINS.find(s => s.id === wallet.skin) || SKINS[0];
 function updateCoinsHUD() { $('coins').textContent = wallet.coins + runCoins; }
 
 async function saveWallet() {
   wallet.rev++;
-  try { localStorage.setItem('star-stairs-wallet', JSON.stringify(wallet)); } catch (e) {}
+  try { localStorage.setItem(walletKey(), JSON.stringify(wallet)); } catch (e) {}
+  if (account) return saveWalletRemote();
   if (!walletRef) return;
   if (walletWriting) { walletDirty = true; return; }
   walletWriting = true;
@@ -356,7 +393,7 @@ function start() {
   reset();
   state = 'play';
   $('startScr').hidden = true; $('overScr').hidden = true; $('rankScr').hidden = true;
-  $('rankBtn').hidden = true; $('shopBtn').hidden = true; $('shopScr').hidden = true;
+  $('rankBtn').hidden = true; $('shopBtn').hidden = true; $('shopScr').hidden = true; $('authBtn').hidden = true; $('authScr').hidden = true;
   if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
 }
 function beginCount(label, sub, then) {
@@ -461,7 +498,7 @@ function die(reason) {
   submitScore(score, starsGot);
   setTimeout(() => {
     state = 'over';
-    $('rankBtn').hidden = false; $('shopBtn').hidden = false;
+    $('rankBtn').hidden = false; $('shopBtn').hidden = false; $('authBtn').hidden = !sb;
     $('finalScore').textContent = score;
     $('finalBest').textContent = best;
     $('finalStars').textContent = starsGot;
@@ -490,7 +527,7 @@ document.addEventListener('keydown', e => {
   if (e.repeat) return;
   if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
   const k = e.code;
-  if (modalOpen()) { if (k === 'Escape') { closeRank(); closeShop(); } return; }
+  if (modalOpen()) { if (k === 'Escape') { closeRank(); closeShop(); closeAuth(); } return; }
   if (k === 'KeyF' || k === 'ArrowLeft') { e.preventDefault(); flash('turnBtn'); move(true); }
   else if (k === 'KeyJ' || k === 'ArrowRight') { e.preventDefault(); flash('climbBtn'); move(false); }
   else if ((k === 'Space' || k === 'Enter') && (state === 'over' || state === 'ready') && document.activeElement?.tagName !== 'BUTTON') { e.preventDefault(); start(); }
@@ -499,7 +536,10 @@ document.addEventListener('keydown', e => {
 /* ---------- leaderboard ---------- */
 const nickInput = $('nick');
 try { nickInput.value = localStorage.getItem('star-stairs-nick') || ''; } catch (e) {}
-nickInput.addEventListener('change', () => { try { localStorage.setItem('star-stairs-nick', nickInput.value.trim()); } catch (e) {} });
+nickInput.addEventListener('change', () => {
+  try { localStorage.setItem('star-stairs-nick', nickInput.value.trim()); } catch (e) {}
+  if (account && sb) { const nick = currentNick(); account.nick = nick; sb.auth.updateUser({ data: { nick } }); sb.from('scores').update({ nick }).eq('user_id', account.id).then(() => {}); }
+});
 nickInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); start(); } });
 const currentNick = () => nickInput.value.trim().slice(0, 10) || '익명 등반가';
 
@@ -514,6 +554,14 @@ const WEB = !window.claude || typeof window.claude.use !== 'function';
 const RANK_SERVER = 'https://star-stairs.netlify.app';
 const SAME_ORIGIN_API = /\.netlify\.app$/.test(location.hostname) || ['localhost', '127.0.0.1'].includes(location.hostname);
 const API = (SAME_ORIGIN_API ? '' : RANK_SERVER) + '/api/scores';
+// ---- 로그인·랭킹 (Supabase) ----
+// Project URL과 anon(공개) 키만 넣어요. service_role 키는 절대 넣지 않아요.
+const SUPABASE_URL = 'https://qewdjjqnodtbuwuuelif.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_znWmhw8zl9JtxwqkmN8MNg_Wlnm1Q0L'; // 공개용(publishable) 키
+const sb = (WEB && window.supabase && !SUPABASE_URL.includes('YOUR-PROJECT'))
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'star-stairs-auth' } })
+  : null;
+const ID_DOMAIN = 'star-stairs.game'; // 아이디를 Supabase가 요구하는 이메일 모양으로 바꿀 때 쓰는 가짜 주소
 let pid = null;
 if (WEB) {
   const make = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
@@ -521,6 +569,7 @@ if (WEB) {
   catch (e) { pid = make(); }
 }
 async function webLoadBoard() {
+  if (sb) return supaLoadBoard();
   try {
     const r = await fetch(API + '?id=' + encodeURIComponent(pid), { cache: 'no-store' });
     if (!r.ok) throw new Error('status ' + r.status);
@@ -559,6 +608,7 @@ function renderBoard() {
   else if (canWrite === false) note = '지금은 랭킹을 볼 수만 있어요. 기록을 올리려면 만든 사람에게 편집 권한을 받아야 해요';
   else note = '상위 20명까지 보여요. 내 기록은 주황색이에요';
   if (WEB && boardPhase === 'ready' && mine && mine.rank) note += ` · 내 순위 ${mine.rank}위 (${mine.best}칸)`;
+  if (sb && boardPhase === 'ready' && !account) note += ' · 로그인하면 내 기록도 올라가요';
   $('rankNote').textContent = note;
 }
 
@@ -597,6 +647,7 @@ function renderBoard() {
 })();
 
 async function submitScoreWeb(sc, stars) {
+  if (sb) return submitScoreSupa(sc, stars);
   const msg = $('rankMsg');
   if (sc <= 0 || writing) return;
   writing = true;
@@ -644,10 +695,176 @@ async function submitScore(sc, stars) {
   renderBoard();
 }
 
+/* ---------- account: ID/password login (Supabase) ---------- */
+const idToEmail = id => id + '@' + ID_DOMAIN;
+const emailToId = e => String(e || '').split('@')[0];
+function readGuestWallet() { try { return cleanWallet(JSON.parse(localStorage.getItem('star-stairs-wallet') || 'null')); } catch (e) { return cleanWallet(null); } }
+
+async function supaLoadBoard() {
+  try {
+    const { data, error } = await sb.from('scores').select('user_id,nick,best,stars,zone')
+      .order('best', { ascending: false }).order('updated_at', { ascending: true }).limit(20);
+    if (error) throw error;
+    rows = data.map(r => ({ nick: r.nick, best: r.best, me: !!account && r.user_id === account.id }));
+    mine = null;
+    if (account) {
+      const { data: me } = await sb.from('scores').select('best').eq('user_id', account.id).maybeSingle();
+      if (me) {
+        const { count } = await sb.from('scores').select('user_id', { count: 'exact', head: true }).gt('best', me.best);
+        mine = { best: me.best, rank: (count || 0) + 1 };
+      }
+    }
+    boardPhase = 'ready';
+  } catch (e) { boardPhase = 'error'; }
+  renderBoard();
+}
+
+async function submitScoreSupa(sc, stars) {
+  const msg = $('rankMsg');
+  if (sc <= 0) return;
+  if (!account) { lastRun = { score: sc, stars, sent: false }; msg.textContent = '로그인하면 이 기록을 랭킹에 올릴 수 있어요'; return; }
+  if (writing) return;
+  writing = true;
+  const { data, error } = await sb.rpc('submit_score', { p_best: sc, p_stars: stars, p_zone: ZONES[zoneIndex(sc)].name, p_nick: currentNick() });
+  writing = false;
+  if (error || !data) { msg.textContent = '기록을 랭킹에 올리지 못했어요. 다음 판에 다시 시도할게요'; return; }
+  lastRun = null;
+  msg.textContent = data.improved ? `새 기록 ${sc}칸! 랭킹 ${data.rank}위예요` : `내 최고 기록은 ${data.best}칸 · 랭킹 ${data.rank}위예요`;
+  supaLoadBoard();
+}
+
+let sbWriting = false, sbDirty = false;
+async function saveWalletRemote() {
+  if (!sb || !account) return;
+  if (sbWriting) { sbDirty = true; return; }
+  sbWriting = true;
+  try {
+    do {
+      sbDirty = false;
+      const { error } = await sb.from('wallets').upsert({ user_id: account.id, data: JSON.parse(JSON.stringify(wallet)), updated_at: new Date().toISOString() });
+      if (error) throw error;
+    } while (sbDirty);
+  } catch (e) { console.warn('지갑 저장 실패', e); }
+  sbWriting = false;
+}
+
+async function onSignedIn(user) {
+  account = { id: user.id, username: (user.user_metadata && user.user_metadata.username) || emailToId(user.email), nick: (user.user_metadata && user.user_metadata.nick) || '' };
+  if (account.nick) nickInput.value = account.nick;
+  else if (!nickInput.value.trim()) nickInput.value = account.username;
+  // 지갑: 계정에 있으면 그걸 쓰고, 처음 가입한 계정이면 게스트로 모은 코인을 옮겨 와요
+  const { data, error } = await sb.from('wallets').select('data').eq('user_id', account.id).maybeSingle();
+  if (!error) {
+    if (data && data.data) wallet = cleanWallet(data.data);
+    else {
+      wallet = readGuestWallet();
+      try { localStorage.removeItem('star-stairs-wallet'); } catch (e) {}
+      await saveWalletRemote();
+    }
+  } else {
+    try { wallet = cleanWallet(JSON.parse(localStorage.getItem(walletKey()) || 'null')); } catch (e) {}
+  }
+  try { localStorage.setItem(walletKey(), JSON.stringify(wallet)); } catch (e) {}
+  updateCoinsHUD();
+  if (!$('shopScr').hidden) renderShop();
+  renderAuthUI();
+  supaLoadBoard();
+  if (lastRun && state === 'over') submitScoreSupa(lastRun.score, lastRun.stars);
+}
+function onSignedOut() {
+  account = null;
+  wallet = readGuestWallet();
+  updateCoinsHUD();
+  if (!$('shopScr').hidden) renderShop();
+  renderAuthUI();
+  supaLoadBoard();
+}
+
+let authMode = 'login';
+function renderAuthUI() {
+  const btn = $('authBtn');
+  btn.hidden = !sb || state === 'play' || state === 'count' || state === 'bfall' || state === 'fall';
+  btn.textContent = account ? account.username : '로그인';
+  ['authOpen1', 'authOpen2'].forEach(id => { const b = $(id); b.hidden = !sb; b.textContent = account ? '내 계정' : '로그인'; });
+  $('authForm').hidden = !!account;
+  $('authMe').hidden = !account;
+  $('authTitle').textContent = account ? '내 계정' : (authMode === 'signup' ? '회원가입' : '로그인');
+  if (account) $('meId').textContent = account.username;
+}
+function setAuthMode(m) {
+  authMode = m;
+  $('tabLogin').setAttribute('aria-selected', m === 'login');
+  $('tabSignup').setAttribute('aria-selected', m === 'signup');
+  $('pw2Row').hidden = m !== 'signup';
+  $('authSubmit').textContent = m === 'signup' ? '가입하고 시작하기' : '로그인';
+  $('authPw').setAttribute('autocomplete', m === 'signup' ? 'new-password' : 'current-password');
+  $('authNote').textContent = m === 'signup'
+    ? '비밀번호를 잊으면 찾을 수 없어요. 꼭 기억해 두세요'
+    : '로그인하면 기록이 랭킹에 올라가고, 코인과 산 물건이 계정에 저장돼요';
+  $('authMsg').textContent = '';
+  renderAuthUI();
+}
+function openAuth() { if (!sb) return; $('authScr').hidden = false; $('authMsg').textContent = ''; renderAuthUI(); (account ? $('authClose') : $('authId')).focus({ preventScroll: true }); }
+function closeAuth() { $('authScr').hidden = true; }
+function authError(e) {
+  const m = String((e && e.message) || '').toLowerCase();
+  if (m.includes('already registered') || m.includes('already been registered') || m.includes('user already') || m.includes('already exists')) return '이미 있는 아이디예요. 다른 아이디를 써 주세요';
+  if (m.includes('invalid login') || m.includes('invalid credentials')) return '아이디나 비밀번호가 맞지 않아요';
+  if (m.includes('email not confirmed')) return '가입 확인이 아직 안 됐어요. 만든 사람에게 알려 주세요';
+  if ((e && e.status === 429) || m.includes('rate limit') || m.includes('too many')) return '시도가 너무 많아요. 잠시 뒤 다시 해 주세요';
+  if (m.includes('password')) return '비밀번호가 너무 쉬워요. 더 길게 만들어 주세요';
+  if (m.includes('email') && m.includes('invalid')) return '이 아이디는 쓸 수 없어요. 다른 아이디를 써 주세요';
+  if (m.includes('signup') && (m.includes('disabled') || m.includes('not allowed'))) return '지금은 가입을 받지 않아요';
+  return '잠시 문제가 생겼어요. 다시 시도해 주세요';
+}
+if (sb) {
+  $('authBtn').addEventListener('click', openAuth);
+  $('authOpen1').addEventListener('click', openAuth);
+  $('authOpen2').addEventListener('click', openAuth);
+  $('authClose').addEventListener('click', closeAuth);
+  $('tabLogin').addEventListener('click', () => setAuthMode('login'));
+  $('tabSignup').addEventListener('click', () => setAuthMode('signup'));
+  $('logoutBtn').addEventListener('click', async () => { await sb.auth.signOut(); $('authMsg').textContent = '로그아웃했어요'; });
+  $('authF').addEventListener('submit', async e => {
+    e.preventDefault();
+    const say = t => { $('authMsg').textContent = t; };
+    const id = $('authId').value.trim().toLowerCase(), pw = $('authPw').value;
+    if (!/^[a-z0-9_]{3,12}$/.test(id)) return say('아이디는 영문 소문자, 숫자, _ 로 3~12자예요');
+    if (pw.length < 6) return say('비밀번호는 6자 이상이에요');
+    if (authMode === 'signup' && pw !== $('authPw2').value) return say('비밀번호 확인이 달라요');
+    const btn = $('authSubmit'); btn.disabled = true; say(authMode === 'signup' ? '가입하는 중이에요' : '로그인하는 중이에요');
+    try {
+      if (authMode === 'signup') {
+        const typed = nickInput.value.trim().slice(0, 10);
+        const { data, error } = await sb.auth.signUp({ email: idToEmail(id), password: pw, options: { data: { username: id, nick: typed || id } } });
+        if (error) throw error;
+        if (!data.session) { say('가입은 됐지만 바로 로그인되지 않았어요. Supabase에서 이메일 확인(Confirm email)을 꺼야 해요'); return; }
+      } else {
+        const { error } = await sb.auth.signInWithPassword({ email: idToEmail(id), password: pw });
+        if (error) throw error;
+      }
+      $('authPw').value = ''; $('authPw2').value = '';
+      closeAuth();
+      showToast(id + '님, 환영해요');
+    } catch (err) {
+      say(authError(err));
+    } finally { btn.disabled = false; }
+  });
+  // 로그인 상태가 바뀔 때 (새로고침 뒤 자동 로그인 포함). 콜백 안에서 바로 다른 요청을 기다리지 않도록 한 박자 늦춰요.
+  sb.auth.onAuthStateChange((event, session) => {
+    const user = session && session.user;
+    setTimeout(() => {
+      if (user && (!account || account.id !== user.id)) onSignedIn(user);
+      else if (!user && account) onSignedOut();
+    }, 0);
+  });
+}
+renderAuthUI();
+
 /* ---------- shop ---------- */
 const SHOP_HINT = '코인은 계단 위와 황금 계단에서 모아요. 200칸부터 2배, 400칸부터 3배로 나와요';
 let shopTab = 'skin';
-const modalOpen = () => !$('rankScr').hidden || !$('shopScr').hidden;
+const modalOpen = () => !$('rankScr').hidden || !$('shopScr').hidden || !$('authScr').hidden;
 function openShop() {
   $('shopScr').hidden = false; $('shopMsg').textContent = SHOP_HINT;
   pvSel.skin = wallet.skin; pvSel.fx = wallet.fx;
