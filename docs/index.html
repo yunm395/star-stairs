@@ -122,6 +122,9 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #authScr{background:var(--night)}
 #authMe b{color:var(--ember)}
 #authMsg{min-height:1.4em;color:var(--ember)}
+#startScr,#overScr{background:linear-gradient(180deg,rgba(13,15,42,.84),rgba(13,15,42,.94))}
+.controls .name{white-space:nowrap}
+@media (max-width:360px){.controls .name{font-size:17px}.controls .ico{width:26px;height:26px}.controls .what{font-size:11px}.controls button{gap:6px;padding:0 6px}.overlay h1{font-size:36px}.rules{font-size:13px}}
 @media (max-height:620px){.controls button{height:66px}#score{font-size:44px}.overlay h1{font-size:34px}}
 </style>
 </head>
@@ -141,6 +144,8 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
     <div class="overlay" id="startScr">
       <h1>별까지 계단</h1>
       <p>노을 언덕에서 은하수까지, 끝없이 이어지는 돌계단을 올라가세요.</p>
+      <div class="nick"><label for="nick">닉네임</label><input id="nick" maxlength="10" placeholder="익명 등반가" autocomplete="off"></div>
+      <div class="row"><button class="go" id="startBtn" type="button">시작하기</button><button class="ghost" id="shopOpen1" type="button">상점</button><button class="ghost" id="rankOpen1" type="button">랭킹 보기</button><button class="ghost" id="authOpen1" type="button" hidden>로그인</button></div>
       <ul class="rules">
         <li><b>오르기</b>바라보는 쪽으로 한 칸 올라가요</li>
         <li><b>방향 바꾸기</b>몸을 돌려 반대쪽으로 한 칸 올라가요</li>
@@ -149,8 +154,6 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
         <li><b class="g">황금 열쇠</b>100칸쯤부터 가끔 나와요. 주우면 코인이 가득한 황금 계단으로 15초 동안 떠나요. 거기서는 떨어져도 원래 계단으로 돌아와요</li>
         <li><b class="g">코인</b>모아서 상점에서 캐릭터와 계단 이펙트를 사요</li>
       </ul>
-      <div class="nick"><label for="nick">닉네임</label><input id="nick" maxlength="10" placeholder="익명 등반가" autocomplete="off"></div>
-      <div class="row"><button class="go" id="startBtn" type="button">시작하기</button><button class="ghost" id="shopOpen1" type="button">상점</button><button class="ghost" id="rankOpen1" type="button">랭킹 보기</button><button class="ghost" id="authOpen1" type="button" hidden>로그인</button></div>
       <div class="hint">키보드: F 또는 ← 방향 바꾸기 · J 또는 → 오르기</div>
     </div>
 
